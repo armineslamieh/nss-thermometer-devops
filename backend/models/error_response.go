@@ -1,9 +1,9 @@
 package models
 
 type ErrorResponse struct {
-    Error string `json:"error"`
+	Error string `json:"error"`
 }
 
 func NewErrorResponse(msg string) ErrorResponse {
-    return ErrorResponse{Error: msg}
+	return ErrorResponse{Error: msg}
 }
