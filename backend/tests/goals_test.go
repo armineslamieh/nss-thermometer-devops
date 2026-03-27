@@ -55,3 +55,45 @@ func TestAddAndGetGoal(t *testing.T) {
 	assert.Equal(t, "TestGoal", goals[0].Name)
 	assert.Equal(t, 50, goals[0].TargetPercentage)
 }
+
+func TestAddGoalWithEmptyName(t *testing.T) {
+	resetDB()
+	router := setupRouter()
+
+	goal := models.Goal{Name: "", TargetPercentage: 50}
+	jsonValue, _ := json.Marshal(goal)
+	req, _ := http.NewRequest("POST", "/api/goals", bytes.NewBuffer(jsonValue))
+	req.Header.Set("Content-Type", "application/json")
+	w := httptest.NewRecorder()
+	router.ServeHTTP(w, req)
+
+	assert.Equal(t, http.StatusBadRequest, w.Code)
+}
+
+func TestAddGoalWithTargetPercentageAbove100(t *testing.T) {
+	resetDB()
+	router := setupRouter()
+
+	goal := models.Goal{Name: "BadGoal", TargetPercentage: 150}
+	jsonValue, _ := json.Marshal(goal)
+	req, _ := http.NewRequest("POST", "/api/goals", bytes.NewBuffer(jsonValue))
+	req.Header.Set("Content-Type", "application/json")
+	w := httptest.NewRecorder()
+	router.ServeHTTP(w, req)
+
+	assert.Equal(t, http.StatusBadRequest, w.Code)
+}
+
+func TestAddGoalWithNegativeTargetPercentage(t *testing.T) {
+	resetDB()
+	router := setupRouter()
+
+	goal := models.Goal{Name: "BadGoal", TargetPercentage: -10}
+	jsonValue, _ := json.Marshal(goal)
+	req, _ := http.NewRequest("POST", "/api/goals", bytes.NewBuffer(jsonValue))
+	req.Header.Set("Content-Type", "application/json")
+	w := httptest.NewRecorder()
+	router.ServeHTTP(w, req)
+
+	assert.Equal(t, http.StatusBadRequest, w.Code)
+}

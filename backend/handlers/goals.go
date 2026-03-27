@@ -31,6 +31,16 @@ func AddGoal(c *gin.Context) {
 		return
 	}
 
+	if goal.Name == "" {
+		c.JSON(http.StatusBadRequest, models.NewErrorResponse("Goal name is required"))
+		return
+	}
+
+	if goal.TargetPercentage < 0 || goal.TargetPercentage > 100 {
+		c.JSON(http.StatusBadRequest, models.NewErrorResponse("Target percentage must be between 0 and 100"))
+		return
+	}
+
 	// INTENTIONAL VULNERABILITY: raw SQL string concatenation. THIS IS SOMETHING YOU HAVE TO FIX!!!
 	//     query := "INSERT INTO goals (name, target_percentage) VALUES ('" +
 	//         goal.Name + "', " + strconv.Itoa(goal.TargetPercentage) + ")"
