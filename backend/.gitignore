@@ -37,3 +37,8 @@ go.work.sum
 # Executable files
 backend
 backend.exe
+
+# Node
+node_modules/
+npm-debug.log
+yarn-error.log
