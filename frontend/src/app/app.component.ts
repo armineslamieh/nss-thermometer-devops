@@ -5,6 +5,7 @@ import { ErrorScreenComponent } from './components/error-screen/error-screen.com
 import { PercentageBarScreenComponent } from './components/percentage-bar-screen/percentage-bar-screen.component';
 import { GoalScreenComponent } from './components/goal-screen/goal-screen.component';
 import { interval, Subscription } from 'rxjs';
+import {environment} from '../environment';
 
 @Component({
   selector: 'app-root',
@@ -33,11 +34,11 @@ export class AppComponent implements OnInit {
 
   async loadFromAPI() {
     try {
-      const res = await fetch('http://localhost:3000/api/percentage');
+      const res = await fetch(`${environment.apiUrl}/percentage`);
       const data = await res.json();
       this.percentage = data.percentage;
 
-      const resGoals = await fetch('http://localhost:3000/api/goals');
+      const resGoals = await fetch(`${environment.apiUrl}/goals`);
       this.goals = await resGoals.json();
 
       this.error = false;
