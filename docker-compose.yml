@@ -39,10 +39,30 @@ services:
       GIN_MODE: ${GIN_MODE}
     ports:
       - "8000:8000"
+
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/api/goals"]
+      interval: 30s
+      timeout: 5s
+      retries: 20
+
     depends_on:
       mssql:
         condition: service_healthy
       mssql-init:
         condition: service_completed_successfully
+
+
+  seed:
+    build:
+      context: ./seed-application
+    container_name: thermometer-seed
+    environment:
+      BACKEND_URL: http://backend:8000
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: "no"
+
 volumes:
-  mssql_data:
+    mssql_data:
