@@ -79,8 +79,8 @@ frontend-test:
     # https://angular.love/angular-testing-with-headless-chrome
     # -- watch=false (run test once and the exit instead of watching for changes)
     # --browsers=ChromeHeadless ( specifies that we want headless chrome as the browser for the test)
-    # Chrome runs as root in CI, so --no-sandbox is required to start ChromeHeadless
-    - npm run test -- --watch=false --browsers=ChromeHeadless --no-sandbox
+
+    - npm run test -- --watch=false --browsers=ChromeHeadlessCI
 
 
   # save the report output
