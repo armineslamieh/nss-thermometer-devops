@@ -185,3 +185,6 @@ postgres_data/
 mssql_data/
 mysql_data/
 mariadb_data/
+
+
+node_modules/
