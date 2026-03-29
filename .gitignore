@@ -89,6 +89,7 @@ analysis_benchmark.json
 
 #env files
 .env.*
+.env
 !.env.example
 
 # Flutter/Dart/Pub related
