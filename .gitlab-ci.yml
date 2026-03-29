@@ -45,6 +45,7 @@ backend-test:
   artifacts:
     paths:
       - backend/coverage.out
+      - backend/coverage.html
 
 # ------------------------
 # frontend jobs
@@ -113,7 +114,10 @@ pages:
     - mkdir -p public/frontend
     #fixing: the path of the html file
     - cp backend/coverage.html public/backend/index.html
-    - cp -r frontend/karma_html/* public/frontend/
+
+    # frontend report (find the index.html dynamically)
+    - FRONTEND_REPORT=$(find frontend/karma_html -name index.html | head -n 1)
+    - cp "$FRONTEND_REPORT" public/frontend/index.html
 
 
     # simple index.html linking to reports
