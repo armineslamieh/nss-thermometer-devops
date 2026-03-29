@@ -9,8 +9,8 @@ stages:
 # run pipeline on push and merge request
 workflow:
   rules:
-    - if: $CI_PIPELINE_SOURCE == "push"
-    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "main"'
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "main"'
 
 # ------------------------
 # backend jobs
@@ -33,6 +33,8 @@ backend-test:
     - golint ./...
     # run tests and generate coverage file
     - go test ./... -coverprofile=coverage.out
+    #fixing: making html from the coverage file
+    - go tool cover -html=coverage.out -o coverage.html
       # install gosec security scanner ( to test Go )
     # https://septio.medium.com/gosec-a-simple-way-to-secure-your-go-projects-bb47db656611 for gosec and how to run (gosec ./...)
     - go install github.com/securego/gosec/v2/cmd/gosec@latest
@@ -82,6 +84,9 @@ frontend-test:
 
     - npm run test -- --watch=false --browsers=ChromeHeadlessCI
 
+    # for debugging
+    - ls -R karma_html || true
+
 
   # save the report output
   artifacts:
@@ -106,7 +111,8 @@ pages:
     # public folder for Gitlab pages
     - mkdir -p public/backend
     - mkdir -p public/frontend
-    - cp backend/coverage.out public/backend
+    #fixing: the path of the html file
+    - cp backend/coverage.html public/backend/index.html
     - cp -r frontend/karma_html/* public/frontend/
 
 
