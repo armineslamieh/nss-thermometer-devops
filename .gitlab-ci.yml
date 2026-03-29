@@ -9,8 +9,8 @@ stages:
 # run pipeline on push and merge request
 workflow:
   rules:
-    - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "main"'
-    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "main"'
+    - if: $CI_PIPELINE_SOURCE == "push"
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
 
 # ------------------------
 # backend jobs
@@ -45,6 +45,7 @@ backend-test:
   artifacts:
     paths:
       - backend/coverage.out
+      - backend/coverage.html
 
 # ------------------------
 # frontend jobs
