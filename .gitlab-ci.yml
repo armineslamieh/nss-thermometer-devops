@@ -67,11 +67,14 @@ frontend-build:
 
 frontend-test:
   stage: frontend
-  image: node:20
+  # using image that has chromium
+  image: node:20-bullseye-slim
 
   script:
     - cd frontend
     - npm install
+    - apt-get update && apt-get install -y chromium
+    - export CHROME_BIN=/usr/bin/chromium
     # run tests in headless browser ( to test angular without GUI)
     # https://angular.love/angular-testing-with-headless-chrome
     # -- watch=false (run test once and the exit instead of watching for changes)
