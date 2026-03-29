@@ -1,0 +1,127 @@
+# https://docs.gitlab.com/ci/quick_start/
+# https://www.youtube.com/watch?v=R8_veQiYBjI&t=590s
+# define pipeline stages
+stages:
+  - backend
+  - frontend
+  - pages
+
+# run pipeline on push and merge request
+workflow:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "push"
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+
+# ------------------------
+# backend jobs
+
+backend-test:
+  stage: backend
+  # Go image to run backend commands
+  image: golang:1.25
+  # Cache Go modules ( for speed up)
+  cache:
+    paths:
+      - go/pkg/mod
+  script:
+    - cd backend
+    # download Go dependencies
+    - go mod download
+    # Format code and lint
+    - go fmt ./...
+    - go install golang.org/x/lint/golint@latest
+    - golint ./...
+    # run tests and generate coverage file
+    - go test ./... -coverprofile=coverage.out
+      # install gosec security scanner ( to test Go )
+    # https://septio.medium.com/gosec-a-simple-way-to-secure-your-go-projects-bb47db656611 for gosec and how to run (gosec ./...)
+    - go install github.com/securego/gosec/v2/cmd/gosec@latest
+    # run security scan on the code
+    - gosec ./...
+
+  # save coverage file as artifact
+  artifacts:
+    paths:
+      - backend/coverage.out
+
+# ------------------------
+# frontend jobs
+
+frontend-build:
+  stage: frontend
+  image: node:20
+  # Cache node_modules
+  cache:
+    paths:
+      - frontend/node_modules
+  script:
+    - cd frontend
+    - npm install
+    # build angular app in production mode
+    - npm run build -- --configuration=production
+
+  # save build outputs as artifact
+  artifacts:
+    paths:
+      - frontend/dist
+
+frontend-test:
+  stage: frontend
+  # using image that has chromium
+  image: node:20-bullseye-slim
+
+  script:
+    - cd frontend
+    - npm install
+    - apt-get update && apt-get install -y chromium
+    - export CHROME_BIN=/usr/bin/chromium
+    # run tests in headless browser ( to test angular without GUI)
+    # https://angular.love/angular-testing-with-headless-chrome
+    # -- watch=false (run test once and the exit instead of watching for changes)
+    # --browsers=ChromeHeadless ( specifies that we want headless chrome as the browser for the test)
+
+    - npm run test -- --watch=false --browsers=ChromeHeadlessCI
+
+
+  # save the report output
+  artifacts:
+    paths:
+      - frontend/karma_html
+
+# ------------------------
+# gitlab pages
+
+# name is page so we don't need page: true
+pages:
+  stage: pages
+  # Linux
+  image: alpine:latest
+
+  # download artifacts from previous jobs
+  dependencies:
+    - backend-test
+    - frontend-test
+
+  script:
+    # public folder for Gitlab pages
+    - mkdir -p public/backend
+    - mkdir -p public/frontend
+    - cp backend/coverage.out public/backend
+    - cp -r frontend/karma_html/* public/frontend/
+
+
+    # simple index.html linking to reports
+    #create index.html
+    - echo "<h1>CI Reports</h1>" > public/index.html
+
+    # add links of backend and frontend
+    - echo "<a href='backend/'>Backend Coverage</a><br>" >> public/index.html
+    - echo "<a href='frontend/'>Frontend Tests</a>" >> public/index.html
+
+
+  # artifact public so Gitlab pages can serve it as a website
+  artifacts:
+    paths:
+      - public
+      # pages must always run to publish reports
+    when: always
