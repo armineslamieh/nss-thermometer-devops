@@ -6,7 +6,7 @@ stages:
   - frontend
   - pages
 
-# run pipeline on push and merge request
+# run pipeline on push and merge request to main
 workflow:
   rules:
     - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "main"'
