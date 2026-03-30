@@ -41,20 +41,20 @@ func AddGoal(c *gin.Context) {
 		return
 	}
 
-	// INTENTIONAL VULNERABILITY: raw SQL string concatenation. THIS IS SOMETHING YOU HAVE TO FIX!!!
-	//     query := "INSERT INTO goals (name, target_percentage) VALUES ('" +
-	//         goal.Name + "', " + strconv.Itoa(goal.TargetPercentage) + ")"
-	//
-	//     if _, err := database.SQLDB.Exec(query); err != nil {
-	//         log.Printf("DB ERROR: %v\nQuery: %s\n", err, query)
-	//         c.JSON(http.StatusInternalServerError, models.NewErrorResponse("Database error"))
-	//         return
-	//     }
+	INTENTIONAL VULNERABILITY: raw SQL string concatenation. THIS IS SOMETHING YOU HAVE TO FIX!!!
+	    query := "INSERT INTO goals (name, target_percentage) VALUES ('" +
+	        goal.Name + "', " + strconv.Itoa(goal.TargetPercentage) + ")"
 
-	if err := database.DB.Create(&goal).Error; err != nil {
-		log.Printf("DB ERROR: %v\n", err)
-		c.JSON(http.StatusInternalServerError, models.NewErrorResponse("Database error"))
-		return
-	}
+	    if _, err := database.SQLDB.Exec(query); err != nil {
+	        log.Printf("DB ERROR: %v\nQuery: %s\n", err, query)
+	        c.JSON(http.StatusInternalServerError, models.NewErrorResponse("Database error"))
+	        return
+	    }
+
+// 	if err := database.DB.Create(&goal).Error; err != nil {
+// 		log.Printf("DB ERROR: %v\n", err)
+// 		c.JSON(http.StatusInternalServerError, models.NewErrorResponse("Database error"))
+// 		return
+// 	}
 	c.JSON(http.StatusCreated, goal)
 }
