@@ -18,6 +18,16 @@ func GetGoals(c *gin.Context) {
 			models.NewErrorResponse("Unknown server error while fetching goals"))
 		return
 	}
+
+    // only for testing that after automatic deployment, something changes in the response.
+    if len(goals) == 0 {
+        c.JSON(http.StatusOK, gin.H{
+            "message": "pipeline test working",
+            "data": goals,
+        })
+        return
+    }
+
 	c.JSON(http.StatusOK, goals)
 }
 
