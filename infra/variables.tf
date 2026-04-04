@@ -53,6 +53,9 @@ variable "registry_image_path" {
   type = string
 }
 
+variable "frontend_registry_image_path" {
+  type = string
+}
 variable "registry_user" {
   type      = string
   sensitive = true
