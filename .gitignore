@@ -191,6 +191,6 @@ mariadb_data/
 node_modules/
 
 /infra/terraform.secrets.auto.tfvars
- infra/terraform.tfstate
-  infra/terraform.tfstate.backup
-  terraform.tfstate
+/infra/terraform.tfstate
+/infra/terraform.tfstate.backup
+/terraform.tfstate

@@ -1,3 +1,9 @@
+# References:
+# https://learn.microsoft.com/en-us/sql/linux/quickstart-install-connect-docker
+# https://docs.docker.com/compose/how-tos/startup-order/
+# https://m7y.me/post/2024-04-05-sql-server-with-docker-compose/
+
+
 services:
   mssql:
     image: mcr.microsoft.com/mssql/server:2022-latest

@@ -1,0 +1,31 @@
+#!/bin/bash
+#References:
+# https://developer.hashicorp.com/terraform/language/functions/templatefile
+# https://www.middlewareinventory.com/blog/terraform-aws-ec2-user_data-example/
+# https://terraformguru.com/terraform-real-world-on-aws-ec2/15-Autoscaling-with-Launch-Templates/
+
+set -e
+
+apt update -y
+apt install -y docker.io
+systemctl enable docker
+systemctl start docker
+
+echo "${registry_password}" | docker login ${registry_url} -u "${registry_user}" --password-stdin
+
+# Create database if it doesn't exist
+docker run --rm mcr.microsoft.com/mssql-tools:latest /opt/mssql-tools/bin/sqlcmd \
+  -S ${db_endpoint},1433 \
+  -U "${db_username}" \
+  -P '${db_password}' \
+  -Q "IF NOT EXISTS (SELECT name FROM sys.databases WHERE name = '${db_name}') CREATE DATABASE [${db_name}]"
+
+docker rm -f thermometer-backend || true
+docker pull ${registry_image_path}:${backend_image_tag}
+
+docker run -d --restart unless-stopped \
+  --name thermometer-backend \
+  -p 8000:8000 \
+  -e DB_TYPE=mssql \
+  -e DB_CONNECTION="sqlserver://${db_username}:${db_password}@${db_endpoint}:1433?database=${db_name}&encrypt=true&TrustServerCertificate=true" \
+  ${registry_image_path}:${backend_image_tag}
