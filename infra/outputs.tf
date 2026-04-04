@@ -1,6 +1,6 @@
 
 output "alb_dns_name" {
-  value = aws_lb.backend.dns_name
+  value = aws_lb.thermometer-lb.dns_name
 }
 
 output "rds_endpoint" {
