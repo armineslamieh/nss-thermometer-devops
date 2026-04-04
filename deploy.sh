@@ -1,0 +1,62 @@
+#!/bin/bash
+ # References:
+  # https://docs.gitlab.com/user/packages/container_registry/
+  # https://developer.hashicorp.com/terraform/tutorials/automation/automate-terraform
+  # https://dev.to/danielslapelis/building-a-simple-ci-cd-pipeline-with-gitlab-terraform-and-amazon-web-services-2108
+
+
+# i made this file for automating the proccess of building image and pushing to the registery for testing the eterraform manually.
+
+source .env
+set -e
+
+#CONFIG
+IMAGE_TAG="v0.1.1"
+PROJECT_PATH="saxionnl/hbo-ict/2.3-devops/2025-2026/exam-regular/45"
+IMAGE_NAME="registry.gitlab.com/$PROJECT_PATH/backend:$IMAGE_TAG"
+
+#LOGIN
+echo "Logging into GitLab registry..."
+echo "$REGISTRY_PASSWORD" | docker login registry.gitlab.com -u "$REGISTRY_USER" --password-stdin
+
+#BUILD
+echo "Building Docker image..."
+docker build --platform linux/amd64 -t $IMAGE_NAME ./backend
+
+#PUSH
+echo "Pushing Docker image..."
+docker push $IMAGE_NAME
+
+#TERRAFORM
+echo "Running Terraform..."
+cd infra
+
+terraform init
+terraform apply -auto-approve -var="backend_image_tag=$IMAGE_TAG"
+
+ALB_DNS=$(terraform output -raw alb_dns_name)
+
+#WAIT FOR HEALTHY INSTANCES
+echo "Waiting for instances to become healthy..."
+for i in $(seq 1 30); do
+  STATUS=$(curl -s -o /dev/null -w "%{http_code}" "http://$ALB_DNS/api/goals" 2>/dev/null)
+  if [ "$STATUS" = "200" ]; then
+    echo "Backend is healthy!"
+    break
+  fi
+  if [ "$i" = "30" ]; then
+    echo "Timed out waiting for healthy instances"
+    exit 1
+  fi
+  echo "Waiting... (attempt $i/30)"
+  sleep 20
+done
+
+cd ..
+
+#SEED
+echo "Seeding backend data..."
+docker build -t seed-image ./seed-application
+docker run --rm -e BACKEND_URL="http://$ALB_DNS" seed-image
+
+echo "Done!"

@@ -1,3 +1,9 @@
+ # References:
+  # https://docs.docker.com/language/golang/build-images/
+  # https://dev.to/sadeedpv/creating-a-dockerfile-for-your-go-backend-20n5
+  # https://tutorialedge.net/golang/go-multi-stage-docker-tutorial/
+
+
 # Build stage
 FROM golang:1.25.4 AS builder
 

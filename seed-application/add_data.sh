@@ -1,4 +1,8 @@
 #!/usr/bin/env bash
+# References:
+# https://linuxize.com/post/curl-rest-api/
+# https://codefather.tech/blog/curl-bash-script/
+# https://gist.github.com/subfuzion/08c5d85437d5d4f00e58
 
 # This script reads goal data from files and sends it to the backend API
 
