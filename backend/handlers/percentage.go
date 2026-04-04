@@ -13,7 +13,7 @@ func GetPercentage(c *gin.Context) {
 	var percentage models.Percentage
 
 	// Get the latest percentage entry
-	if err := database.DB.Order("id desc").First(&percentage).Error; err != nil {
+	if err := database.DB.Last(&percentage).Error; err != nil {
 		c.JSON(http.StatusOK, models.NewPercentageResponse(0))
 		return
 	}

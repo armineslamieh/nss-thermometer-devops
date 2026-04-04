@@ -11,7 +11,7 @@ source .env
 set -e
 
 #CONFIG
-IMAGE_TAG="v0.1.1"
+IMAGE_TAG="v0.1.4"
 PROJECT_PATH="saxionnl/hbo-ict/2.3-devops/2025-2026/exam-regular/45"
 BACKEND_IMAGE_NAME="registry.gitlab.com/$PROJECT_PATH/backend:$IMAGE_TAG"
 FRONTEND_IMAGE_NAME="registry.gitlab.com/$PROJECT_PATH/frontend:$IMAGE_TAG"
@@ -42,6 +42,9 @@ terraform init
 terraform apply -auto-approve \
   -var="backend_image_tag=$IMAGE_TAG" \
   -var="frontend_image_tag=$IMAGE_TAG"
+
+#instance refresh command
+aws autoscaling start-instance-refresh --auto-scaling-group-name thermometer-backend-asg --region us-east-1
 
 ALB_DNS=$(terraform output -raw alb_dns_name)
 
