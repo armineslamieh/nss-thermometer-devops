@@ -4,7 +4,7 @@
   # https://malcoded.com/posts/angular-docker/
 
 # Build Angular app
-FROM node:20 AS builder
+FROM --platform=$BUILDPLATFORM node:20 AS builder
 
 # Set working directory
 WORKDIR /app
@@ -13,15 +13,16 @@ WORKDIR /app
 COPY package*.json ./
 
 # Install dependencies
-RUN npm install
+RUN npm ci
 
 # Copy everything in /frontend into the container map /app
 COPY . .
 
-
 # --configuration=production (Build the Angular app in production mode)
 # --output-path=dist ( build maps goes to dist folder)
-RUN npm run build -- --output-path=dist --configuration=production
+# "--max-old-space-size=8192"= This gives 8 GB to Node inside Docker ( increase node memory)
+RUN NODE_OPTIONS="--max-old-space-size=8192" npm run build -- --configuration=production
+
 
 #  Serve with Nginx
 FROM nginx:alpine
@@ -30,7 +31,7 @@ FROM nginx:alpine
 RUN rm -rf /usr/share/nginx/html/*
 
 # Copy the builder angular to the nginx
-COPY --from=builder /app/dist/browser /usr/share/nginx/html
+COPY --from=builder /app/dist/frontend-angular /usr/share/nginx/html
 
 # Expose port 80 ( container uses port 80)
 EXPOSE 80
