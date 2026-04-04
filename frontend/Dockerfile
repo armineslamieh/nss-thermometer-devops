@@ -1,3 +1,8 @@
+# References:
+  # https://dev.to/this-is-angular/multi-stage-docker-builds-with-angular-and-nginx-4j9d
+  # https://docs.docker.com/guides/angular/containerize/
+  # https://malcoded.com/posts/angular-docker/
+
 # Build Angular app
 FROM node:20 AS builder
 
