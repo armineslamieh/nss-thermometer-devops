@@ -10,8 +10,6 @@
 
 #terraform variables using for auto deploy and booting the instances.
 variables:
-  TF_VAR_db_username: $TF_VAR_db_username
-  TF_VAR_db_password: $TF_VAR_db_password
   TF_VAR_registry_user: $REGISTRY_DEPLOY_USER
   TF_VAR_registry_password: $REGISTRY_DEPLOY_PASSWORD
   TF_VAR_backend_image_tag: $CI_COMMIT_TAG
