@@ -31,7 +31,7 @@ FROM nginx:alpine
 RUN rm -rf /usr/share/nginx/html/*
 
 # Copy the builder angular to the nginx
-COPY --from=builder /app/dist/frontend-angular /usr/share/nginx/html
+COPY --from=builder /app/dist/frontend-angular/browser /usr/share/nginx/html
 
 # Expose port 80 ( container uses port 80)
 EXPOSE 80

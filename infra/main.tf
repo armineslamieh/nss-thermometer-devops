@@ -320,13 +320,14 @@ resource "aws_launch_template" "backend" {
   instance_type = var.instance_type
   key_name      = var.key_name
 
-  vpc_security_group_ids = [aws_security_group.backend.id]
+  vpc_security_group_ids = [aws_security_group.backend.id, aws_security_group.frontend.id]
 
   user_data = base64encode(templatefile("${path.module}/backend_user_data.sh.tftpl", {
     registry_url        = var.registry_url
     registry_user       = var.registry_user
     registry_password   = var.registry_password
     registry_image_path = var.registry_image_path
+    frontend_registry_image_path = var.frontend_registry_image_path
     backend_image_tag   = var.backend_image_tag
     frontend_image_tag  = var.frontend_image_tag
     db_username         = var.db_username

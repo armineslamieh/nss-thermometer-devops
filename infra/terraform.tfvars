@@ -11,7 +11,9 @@ asg_min_size         = 2
 asg_max_size         = 4
 
 backend_image_tag   = "v0.1.1"
+frontend_image_tag = "v0.1.1"
 registry_url        = "registry.gitlab.com"
 registry_image_path = "registry.gitlab.com/saxionnl/hbo-ict/2.3-devops/2025-2026/exam-regular/45/backend"
+frontend_registry_image_path = "registry.gitlab.com/saxionnl/hbo-ict/2.3-devops/2025-2026/exam-regular/45/frontend"
 
 db_name = "thermometer"

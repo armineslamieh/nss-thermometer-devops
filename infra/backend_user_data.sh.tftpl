@@ -32,11 +32,11 @@ docker run -d --restart unless-stopped \
 
 
   # pull frontend
-  docker pull ${registry_url}/${registry_image_path}/frontend:${frontend_image_tag}
+  docker pull ${frontend_registry_image_path}:${frontend_image_tag}
 
   # run frontend
   docker rm -f frontend || true
   docker run -d \
     --name frontend \
     -p 80:80 \
-    ${registry_url}/${registry_image_path}/frontend:${frontend_image_tag}
+    ${frontend_registry_image_path}:${frontend_image_tag}
