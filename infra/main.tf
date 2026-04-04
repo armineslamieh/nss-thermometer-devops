@@ -4,8 +4,8 @@
 # https://dev.to/techworld_with_nana/complete-terraform-course-beginner-to-advanced-2021-262a (YouTube: Complete Terraform Course - TechWorld with Nana)
 # https://devopscube.com/terraform-autoscaling-group/ (Terraform ASG with ALB tutorial)
 # https://registry.terraform.io/providers/hashicorp/aws/latest/docs
-#https://developer.hashicorp.com/terraform/tutorials/aws-get-started/aws-create
-#https://scalr.com/learning-center/terraform-modules-explained/
+# https://developer.hashicorp.com/terraform/tutorials/aws-get-started/aws-create
+# https://scalr.com/learning-center/terraform-modules-explained/
 
 # Tell Terraform which provider to use and which version to avoid using an outdated one
 terraform {
@@ -269,6 +269,26 @@ resource "aws_security_group" "db" {
   }
 }
 
+resource "aws_security_group" "frontend" {
+  name        = "thermometer-frontend-sg"
+  description = "Allow frontend traffic from http request (website)"
+  vpc_id      = aws_vpc.thermometer_vpc.id
+
+  ingress {
+    from_port   = 80
+    to_port     = 80
+    protocol    = "tcp"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+
+  egress {
+    from_port   = 0
+    to_port     = 0
+    protocol    = "-1"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+}
+
 resource "aws_db_subnet_group" "thermometer" {
   name       = "thermometer-db-subnet-group"
   subnet_ids = [for s in aws_subnet.private_db : s.id]
@@ -308,6 +328,7 @@ resource "aws_launch_template" "backend" {
     registry_password   = var.registry_password
     registry_image_path = var.registry_image_path
     backend_image_tag   = var.backend_image_tag
+    frontend_image_tag  = var.frontend_image_tag
     db_username         = var.db_username
     db_password         = var.db_password
     db_endpoint         = aws_db_instance.thermometer.address
@@ -315,7 +336,8 @@ resource "aws_launch_template" "backend" {
   }))
 }
 
-resource "aws_lb_target_group" "backend" {
+
+resource "aws_lb_target_group" "backend-tg" {
   name     = "thermometer-backend-tg"
   port     = 8000
   protocol = "HTTP"
@@ -329,8 +351,23 @@ resource "aws_lb_target_group" "backend" {
   }
 }
 
-resource "aws_lb" "backend" {
-  name               = "thermometer-backend-alb"
+
+resource "aws_lb_target_group" "frontend-tg" {
+  name     = "thermometer-frontend-tg"
+  port     = 80
+  protocol = "HTTP"
+  vpc_id   = aws_vpc.thermometer_vpc.id
+
+  health_check {
+    path     = "/"
+    port     = "80"
+    protocol = "HTTP"
+    matcher  = "200"
+  }
+}
+
+resource "aws_lb" "thermometer-lb" {
+  name               = "thermometer-lb"
   internal           = false
   load_balancer_type = "application"
   security_groups    = [aws_security_group.alb.id]
@@ -338,15 +375,33 @@ resource "aws_lb" "backend" {
 }
 
 resource "aws_lb_listener" "http" {
-  load_balancer_arn = aws_lb.backend.arn
+  load_balancer_arn = aws_lb.thermometer-lb.arn
   port              = 80
   protocol          = "HTTP"
 
   default_action {
     type             = "forward"
-    target_group_arn = aws_lb_target_group.backend.arn
+    target_group_arn = aws_lb_target_group.frontend-tg.arn
   }
 }
+
+/////////////////
+resource "aws_lb_listener_rule" "backend-api" {
+  listener_arn = aws_lb_listener.http.arn
+  priority     = 100
+  condition {
+    path_pattern {
+      values = ["/api/*"]
+    }
+  }
+
+  action {
+    type             = "forward"
+    target_group_arn = aws_lb_target_group.backend-tg.arn
+  }
+}
+/////////////////
+
 
 resource "aws_autoscaling_group" "backend" {
   name                      = "thermometer-backend-asg"
@@ -354,7 +409,11 @@ resource "aws_autoscaling_group" "backend" {
   min_size                  = var.asg_min_size
   max_size                  = var.asg_max_size
   vpc_zone_identifier       = [for s in aws_subnet.public : s.id]
-  target_group_arns         = [aws_lb_target_group.backend.arn]
+  target_group_arns         = [
+    aws_lb_target_group.backend-tg.arn,
+    aws_lb_target_group.frontend-tg.arn
+  ]
+
   health_check_type         = "ELB"
   health_check_grace_period = 300
 

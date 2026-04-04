@@ -29,3 +29,14 @@ docker run -d --restart unless-stopped \
   -e DB_TYPE=mssql \
   -e DB_CONNECTION="sqlserver://${db_username}:${db_password}@${db_endpoint}:1433?database=${db_name}&encrypt=true&TrustServerCertificate=true" \
   ${registry_image_path}:${backend_image_tag}
+
+
+  # pull frontend
+  docker pull ${registry_url}/${registry_image_path}/frontend:${frontend_image_tag}
+
+  # run frontend
+  docker rm -f frontend || true
+  docker run -d \
+    --name frontend \
+    -p 80:80 \
+    ${registry_url}/${registry_image_path}/frontend:${frontend_image_tag}
