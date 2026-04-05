@@ -223,6 +223,8 @@ deploy-thermometer-scalable:
     - mkdir -p ~/.aws
     - printf "%s" "$AWS_CREDENTIALS_FILE" > ~/.aws/credentials
     - cd infra
+    # create S3 bucket for terraform state if it doesn't exist (needed after learner lab restart)
+    - aws s3 mb s3://thermometer-tf-state-45 --region us-east-1 || true
     - terraform init
   script:
     # deploy infrastructure with new image tags
