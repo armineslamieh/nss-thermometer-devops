@@ -8,7 +8,14 @@
 # https://scalr.com/learning-center/terraform-modules-explained/
 
 # Tell Terraform which provider to use and which version to avoid using an outdated one
+# backend "s3" stores the terraform state in an S3 bucket so CI and local runs share the same state
+# this prevents "already exists" errors when deploying from different machines or CI pipelines
 terraform {
+  backend "s3" {
+    bucket = "thermometer-tf-state-45"
+    key    = "terraform.tfstate"
+    region = "us-east-1"
+  }
   required_providers {
     aws = {
       source  = "hashicorp/aws"

@@ -38,6 +38,9 @@ docker push $FRONTEND_IMAGE_NAME
 echo "Running Terraform..."
 cd infra
 
+# create S3 bucket for terraform state if it doesn't exist (needed after learner lab restart)
+aws s3 mb s3://thermometer-tf-state-45 --region us-east-1 2>/dev/null || true
+
 terraform init
 terraform apply -auto-approve \
   -var="backend_image_tag=$IMAGE_TAG" \
