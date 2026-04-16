@@ -147,7 +147,7 @@ if ((count>0)); then
 fi
 
 echo "Setting initial percentage to $avg_percentage..."
-curl -X POST "$BACKEND_URL/api/percentage/85"
+curl -X POST "$BACKEND_URL/api/percentage/$avg_percentage"
 
 
 echo "Done."
